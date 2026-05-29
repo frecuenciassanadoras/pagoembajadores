@@ -6,25 +6,41 @@
     <style>
         body { background: #050505; color: white; font-family: sans-serif; padding: 20px; }
         .retiro-card { background: #111; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #00E5FF; }
+        .pagado-card { border-left-color: #00C853; opacity: 0.7; }
         button { background: #00C853; border: none; padding: 10px; border-radius: 5px; color: white; cursor: pointer; }
+        h2 { margin-top: 30px; color: #8b949e; font-size: 18px; }
     </style>
 </head>
 <body>
-    <h1>Retiros Pendientes</h1>
-    <div id="lista-retiros">Cargando...</div>
+    <h1>Panel de Control Maestro</h1>
+    
+    <h2>Pendientes</h2>
+    <div id="lista-pendientes">Cargando...</div>
+
+    <h2>Pagados</h2>
+    <div id="lista-pagados">Cargando...</div>
 
     <script>
         const API_RENDER = "https://neurosync-api-0stl.onrender.com";
 
         async function cargarRetiros() {
-            const res = await fetch(`${API_RENDER}/api/admin/retiros-pendientes`);
-            const retiros = await res.json();
-            const contenedor = document.getElementById('lista-retiros');
+            // Hacemos una nueva petición que nos traiga todo
+            const res = await fetch(`${API_RENDER}/api/admin/todos-los-retiros`);
+            const todos = await res.json();
             
-            contenedor.innerHTML = retiros.map(r => `
+            const divPendientes = document.getElementById('lista-pendientes');
+            const divPagados = document.getElementById('lista-pagados');
+
+            divPendientes.innerHTML = todos.filter(r => r.estado === 'Pendiente').map(r => `
                 <div class="retiro-card">
                     <div><strong>Embajador:</strong> ${r.codigo} <br> <strong>Monto:</strong> $${r.monto}</div>
                     <button onclick="marcarPagado(${r.id})">MARCAR PAGADO</button>
+                </div>
+            `).join('');
+
+            divPagados.innerHTML = todos.filter(r => r.estado === 'Pagado').map(r => `
+                <div class="retiro-card pagado-card">
+                    <div><strong>Embajador:</strong> ${r.codigo} <br> <strong>Monto:</strong> $${r.monto} (Pagado)</div>
                 </div>
             `).join('');
         }
