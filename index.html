@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Administración | NeuroSync</title>
+    <style>
+        body { background: #050505; color: white; font-family: sans-serif; padding: 20px; }
+        .retiro-card { background: #111; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #00E5FF; }
+        button { background: #00C853; border: none; padding: 10px; border-radius: 5px; color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Retiros Pendientes</h1>
+    <div id="lista-retiros">Cargando...</div>
+
+    <script>
+        const API_RENDER = "https://neurosync-api-0stl.onrender.com";
+
+        async function cargarRetiros() {
+            const res = await fetch(`${API_RENDER}/api/admin/retiros-pendientes`);
+            const retiros = await res.json();
+            const contenedor = document.getElementById('lista-retiros');
+            
+            contenedor.innerHTML = retiros.map(r => `
+                <div class="retiro-card">
+                    <div><strong>Embajador:</strong> ${r.codigo} <br> <strong>Monto:</strong> $${r.monto}</div>
+                    <button onclick="marcarPagado(${r.id})">MARCAR PAGADO</button>
+                </div>
+            `).join('');
+        }
+
+        async function marcarPagado(id) {
+            await fetch(`${API_RENDER}/api/admin/marcar-pagado/${id}`, { method: 'POST' });
+            location.reload();
+        }
+
+        cargarRetiros();
+    </script>
+</body>
+</html>
